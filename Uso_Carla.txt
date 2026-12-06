@@ -1,0 +1,16 @@
+Antes de nada, se necesita el zip de Carla 0.9.15 (es la versión que usaremos, os la subo al Google drive porque Carla está obesa).
+Para poder utilizar Carla, debes tener Python 3.10 (por ejemplo Python 3.10.11) y pip. El zip es recomendable descomprimirlo en la carpeta principal C:
+Con esto, ya podemos empezar. Primero, ejecutar un entorno virtual:
+py -3.10 -m venv C:\carla_env
+C:\carla_env\Scripts\activate
+Tras esto, hay que instalar la librería y las dependencias de Carla:
+pip install carla==0.9.15 numpy opencv-python
+Con esto instalado, podemos ejecutar Carla. Antes de ejecutar Carla, hay que ubicar el script en una carpeta. Dentro de WindowsNoEditor, puedes crear una carpeta (scripts_carla), o puedes ir a PythonAPI\examples y situar el script ahí. (Cuando se ejecute el script creará una carpeta llamada videos_carla y ahí pondrá los vídeos).
+Esta es la ejecución de Carla con calidad baja:
+C:\CARLA_0.9.15\WindowsNoEditor\CarlaUE4.exe -quality-level=Low
+Para bajar la resolución y ejecutarlo con DirectX11 (cada componente del comando es independiente), podemos ejecutar esto:
+C:\CARLA_0.9.15\WindowsNoEditor\CarlaUE4.exe -dx11 -quality-level=Low -ResX=640 -ResY=480
+Mientras Carla está estable en ejecución, hay que moverse a la carpeta donde está el script, y ejecutarlo mediante:
+python generar_videos_carla.py
+
+Si tenéis el código que genera el bucle de vídeos (generar_50_videos_carla), podéis hacer lo mismo que con el otro (insertarlo en la carpeta de CARLA y ejecutar el script mientras se ejecuta CARLA).
