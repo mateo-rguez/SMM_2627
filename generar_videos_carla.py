@@ -11,18 +11,18 @@ SCENARIOS = [
         "filename": "video_001.mp4",
         "cam_pos": (10.0, 5.0, 2.5),
         "cam_rot": (-12.0, -35.0, 0.0),  # pitch, yaw, roll
-        "num_vehicles": 1,
-        "num_walkers": 0,
+        "num_vehicles": 10,
+        "num_walkers": 8,
         "vehicle_speed_diff_pct": 5.0,   # positivo = más lento que el límite; negativo = más rápido
         "walker_speed": 1.3,             # m/s
-        "frames": 10,
+        "frames": 100,
     },
     {
         "filename": "video_002.mp4",
         "cam_pos": (10.0, 5.0, 4.0),
         "cam_rot": (-20.0, -25.0, 0.0),
-        "num_vehicles": 0,
-        "num_walkers": 1,
+        "num_vehicles": 18,
+        "num_walkers": 15,
         "vehicle_speed_diff_pct": -15.0,
         "walker_speed": 1.8,
         "frames": 10,
