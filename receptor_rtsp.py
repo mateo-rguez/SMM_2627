@@ -22,8 +22,6 @@ class ReceptorVideo:
         latency=50,
         protocols="udp"
     ):
-        self.url = url
-        self.protocols = protocols
         self.width = width
         self.height = height
         self.latency = latency
@@ -59,7 +57,7 @@ class ReceptorVideo:
             f"location={self.url}",
             f"latency={self.latency}",
             f"protocols={self.protocols}",
-            "drop-on-latency=true", "!",
+            "drop-on-latency=true",
 
 
             "rtph264depay", "!",
@@ -278,7 +276,7 @@ def main():
 
     cv2.namedWindow(ventana, cv2.WINDOW_NORMAL)
 
-    print(f"Conectando a {args.url} ({args.protocols})")
+    print(f"Escuchando en UDP {args.port}")
     print("Esperando vídeo...")
 
     try:
