@@ -1,0 +1,19 @@
+# Entornos virtuales de Python
+venv/
+.venv/
+env/
+
+# Caché de Python
+__pycache__/
+*.pyc
+
+# Modelos de YOLO (se descargan automáticamente)
+*.pt
+
+# Servidor MediaMTX descargado
+mediamtx/
+mediamtx_*.tar.gz
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
