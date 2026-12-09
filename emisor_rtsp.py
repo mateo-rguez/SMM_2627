@@ -4,6 +4,7 @@
 """Emisor de vídeo H.264 mediante RTP/UDP."""
 
 import argparse
+import os
 import subprocess
 import shutil
 
@@ -13,6 +14,11 @@ def argumentos():
         description="Emisor de streaming RTP/UDP"
     )
 
+    parser.add_argument(
+        "--host",
+        default="127.0.0.1",
+        help="Dirección del servidor RTSP (MediaMTX)"
+    )
     parser.add_argument("--port", type=int, default=8554)
     parser.add_argument("--path", default="cam")
     parser.add_argument(
@@ -23,18 +29,57 @@ def argumentos():
 
     parser.add_argument(
         "--camera",
-        choices=["usb", "csi", "test"],
+        choices=["usb", "csi", "test", "file"],
         default="usb"
     )
 
     parser.add_argument("--device", default="/dev/video0")
+    parser.add_argument(
+        "--file",
+        help=(
+            "Archivo de vídeo (mp4) a transmitir con --camera file. "
+            "Puede ser un nombre de la carpeta del script o una ruta"
+        )
+    )
+    parser.add_argument(
+        "--loop",
+        action="store_true",
+        help="Repite el archivo de vídeo indefinidamente"
+    )
     parser.add_argument("--width", type=int, default=1280)
     parser.add_argument("--height", type=int, default=720)
     parser.add_argument("--fps", type=int, default=30)
     parser.add_argument("--bitrate", type=int, default=3000)
     parser.add_argument("--gop", type=int, default=15)
 
-    return parser.parse_args()
+    args = parser.parse_args()
+
+    if args.camera == "file" and not args.file:
+        parser.error("--camera file requiere indicar --file")
+
+    if args.file:
+        # Indicar --file sin --camera implica transmitir el archivo.
+        args.camera = "file"
+        args.file = resolver_archivo(args.file)
+        if args.file is None:
+            parser.error("No se encuentra el archivo de vídeo indicado")
+
+    return args
+
+
+def resolver_archivo(nombre):
+    """Busca el archivo como ruta, en el directorio actual o junto al script."""
+
+    candidatos = [
+        os.path.expanduser(nombre),
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), nombre)
+    ]
+
+    for ruta in candidatos:
+        if os.path.isfile(ruta):
+            return os.path.abspath(ruta)
+
+    return None
 
 
 def pipeline_rtp(args):
@@ -100,6 +145,30 @@ def pipeline_test(args):
     ] + pipeline_codificador(args) + pipeline_rtp(args)
 
 
+def pipeline_archivo(args):
+    """Lee un archivo de vídeo (mp4, etc.) y lo transmite a velocidad real."""
+
+    return [
+        "gst-launch-1.0", "-q",
+        "filesrc",
+        # gst-launch vuelve a analizar los argumentos: las comillas
+        # permiten rutas con espacios.
+        f'location="{args.file}"', "!",
+        "decodebin", "!",
+        "videoconvert", "!",
+        "videoscale", "!",
+        "videorate", "!",
+        (
+            f"video/x-raw,width={args.width},"
+            f"height={args.height},"
+            f"framerate={args.fps}/1"
+        ), "!",
+        # Un archivo no es una fuente en directo: se sincroniza con el
+        # reloj para enviar los fotogramas a su ritmo y no de golpe.
+        "identity", "sync=true", "!"
+    ] + pipeline_codificador(args) + pipeline_rtp(args)
+
+
 def comando_csi(args):
     """Captura CSI y codificación directa en H.264."""
 
@@ -154,6 +223,9 @@ def main():
     print("========== EMISOR RTP ==========")
     print(f"Destino:    {args.host}:{args.port}")
     print(f"Cámara:     {args.camera}")
+    if args.camera == "file":
+        print(f"Archivo:    {args.file}")
+        print(f"Bucle:      {'sí' if args.loop else 'no'}")
     print(f"Resolución: {args.width}x{args.height}")
     print(f"FPS:        {args.fps}")
     print(f"Bitrate:    {args.bitrate} kbps")
@@ -192,6 +264,25 @@ def main():
             streaming = subprocess.Popen(
                 pipeline_usb(args)
             )
+
+        elif args.camera == "file":
+            print("Transmitiendo archivo...")
+            print("Pulsa Ctrl+C para detenerlo")
+
+            while True:
+                streaming = subprocess.Popen(
+                    pipeline_archivo(args)
+                )
+                codigo = streaming.wait()
+
+                if codigo != 0:
+                    print(f"GStreamer terminó con código {codigo}")
+                    break
+                if not args.loop:
+                    print("Fin del archivo")
+                    break
+
+            return
 
         else:
             streaming = subprocess.Popen(
